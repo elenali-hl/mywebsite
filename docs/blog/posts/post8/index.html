@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-02">
+
+<title>Understanding Statistical Inference Through Simulation – Student Name</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-6033a600180109c3731f6a886c29932c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Student Name</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../bio.html"> 
+<span class="menu-text">About Me</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../resume.html"> 
+<span class="menu-text">Resume</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog/index.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction-how-can-we-measure-statistical-uncertainty" id="toc-introduction-how-can-we-measure-statistical-uncertainty" class="nav-link active" data-scroll-target="#introduction-how-can-we-measure-statistical-uncertainty">Introduction: How Can We Measure Statistical Uncertainty?</a></li>
+  <li><a href="#data-and-simulation-design" id="toc-data-and-simulation-design" class="nav-link" data-scroll-target="#data-and-simulation-design">1. Data and Simulation Design</a>
+  <ul class="collapse">
+  <li><a href="#why-use-simulated-data" id="toc-why-use-simulated-data" class="nav-link" data-scroll-target="#why-use-simulated-data">1.1 Why Use Simulated Data?</a></li>
+  <li><a href="#sampling-variability" id="toc-sampling-variability" class="nav-link" data-scroll-target="#sampling-variability">1.2 Sampling Variability</a></li>
+  </ul></li>
+  <li><a href="#bootstrap-confidence-intervals" id="toc-bootstrap-confidence-intervals" class="nav-link" data-scroll-target="#bootstrap-confidence-intervals">2. Bootstrap Confidence Intervals</a>
+  <ul class="collapse">
+  <li><a href="#what-is-bootstrap-resampling" id="toc-what-is-bootstrap-resampling" class="nav-link" data-scroll-target="#what-is-bootstrap-resampling">2.1 What Is Bootstrap Resampling?</a></li>
+  <li><a href="#the-bootstrap-distribution" id="toc-the-bootstrap-distribution" class="nav-link" data-scroll-target="#the-bootstrap-distribution">2.2 The Bootstrap Distribution</a></li>
+  <li><a href="#constructing-a-95-confidence-interval" id="toc-constructing-a-95-confidence-interval" class="nav-link" data-scroll-target="#constructing-a-95-confidence-interval">2.3 Constructing a 95% Confidence Interval</a></li>
+  </ul></li>
+  <li><a href="#does-a-95-confidence-interval-really-cover-95-of-the-time" id="toc-does-a-95-confidence-interval-really-cover-95-of-the-time" class="nav-link" data-scroll-target="#does-a-95-confidence-interval-really-cover-95-of-the-time">3. Does a 95% Confidence Interval Really Cover 95% of the Time?</a>
+  <ul class="collapse">
+  <li><a href="#understanding-coverage-probability" id="toc-understanding-coverage-probability" class="nav-link" data-scroll-target="#understanding-coverage-probability">3.1 Understanding Coverage Probability</a></li>
+  <li><a href="#which-intervals-contain-the-true-mean" id="toc-which-intervals-contain-the-true-mean" class="nav-link" data-scroll-target="#which-intervals-contain-the-true-mean">3.2 Which Intervals Contain the True Mean?</a></li>
+  <li><a href="#empirical-coverage-results" id="toc-empirical-coverage-results" class="nav-link" data-scroll-target="#empirical-coverage-results">3.3 Empirical Coverage Results</a></li>
+  <li><a href="#how-coverage-changes-with-more-simulations" id="toc-how-coverage-changes-with-more-simulations" class="nav-link" data-scroll-target="#how-coverage-changes-with-more-simulations">3.4 How Coverage Changes with More Simulations</a></li>
+  </ul></li>
+  <li><a href="#hypothesis-testing-through-simulation" id="toc-hypothesis-testing-through-simulation" class="nav-link" data-scroll-target="#hypothesis-testing-through-simulation">4. Hypothesis Testing Through Simulation</a>
+  <ul class="collapse">
+  <li><a href="#the-logic-of-hypothesis-testing" id="toc-the-logic-of-hypothesis-testing" class="nav-link" data-scroll-target="#the-logic-of-hypothesis-testing">4.1 The Logic of Hypothesis Testing</a></li>
+  <li><a href="#simulating-the-null-distribution" id="toc-simulating-the-null-distribution" class="nav-link" data-scroll-target="#simulating-the-null-distribution">4.2 Simulating the Null Distribution</a></li>
+  <li><a href="#rejection-regions-and-significance-levels" id="toc-rejection-regions-and-significance-levels" class="nav-link" data-scroll-target="#rejection-regions-and-significance-levels">4.3 Rejection Regions and Significance Levels</a></li>
+  <li><a href="#empirical-type-i-error" id="toc-empirical-type-i-error" class="nav-link" data-scroll-target="#empirical-type-i-error">4.4 Empirical Type I Error</a></li>
+  </ul></li>
+  <li><a href="#understanding-p-values" id="toc-understanding-p-values" class="nav-link" data-scroll-target="#understanding-p-values">5. Understanding p-Values</a>
+  <ul class="collapse">
+  <li><a href="#what-does-a-p-value-measure" id="toc-what-does-a-p-value-measure" class="nav-link" data-scroll-target="#what-does-a-p-value-measure">5.1 What Does a p-Value Measure?</a></li>
+  <li><a href="#comparing-two-scenarios" id="toc-comparing-two-scenarios" class="nav-link" data-scroll-target="#comparing-two-scenarios">5.2 Comparing Two Scenarios</a></li>
+  </ul></li>
+  <li><a href="#interactive-bootstrap-simulation" id="toc-interactive-bootstrap-simulation" class="nav-link" data-scroll-target="#interactive-bootstrap-simulation">6. Interactive Bootstrap Simulation</a>
+  <ul class="collapse">
+  <li><a href="#what-should-readers-look-for" id="toc-what-should-readers-look-for" class="nav-link" data-scroll-target="#what-should-readers-look-for">What Should Readers Look For?</a></li>
+  </ul></li>
+  <li><a href="#discussion-what-do-these-simulations-teach-us" id="toc-discussion-what-do-these-simulations-teach-us" class="nav-link" data-scroll-target="#discussion-what-do-these-simulations-teach-us">7. Discussion: What Do These Simulations Teach Us?</a>
+  <ul class="collapse">
+  <li><a href="#estimation-is-inherently-uncertain" id="toc-estimation-is-inherently-uncertain" class="nav-link" data-scroll-target="#estimation-is-inherently-uncertain">7.1 Estimation Is Inherently Uncertain</a></li>
+  <li><a href="#confidence-is-a-property-of-a-procedure" id="toc-confidence-is-a-property-of-a-procedure" class="nav-link" data-scroll-target="#confidence-is-a-property-of-a-procedure">7.2 Confidence Is a Property of a Procedure</a></li>
+  <li><a href="#statistical-significance-depends-on-the-null-distribution" id="toc-statistical-significance-depends-on-the-null-distribution" class="nav-link" data-scroll-target="#statistical-significance-depends-on-the-null-distribution">7.3 Statistical Significance Depends on the Null Distribution</a></li>
+  <li><a href="#statistical-significance-is-not-the-same-as-practical-importance" id="toc-statistical-significance-is-not-the-same-as-practical-importance" class="nav-link" data-scroll-target="#statistical-significance-is-not-the-same-as-practical-importance">7.4 Statistical Significance Is Not the Same as Practical Importance</a></li>
+  </ul></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">8. Limitations</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">9. Conclusion</a></li>
+  <li><a href="#reproducibility" id="toc-reproducibility" class="nav-link" data-scroll-target="#reproducibility">Reproducibility</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Understanding Statistical Inference Through Simulation</h1>
+<p class="subtitle lead">Bootstrap Confidence Intervals, Coverage Probability, and Hypothesis Testing</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">Statistical Inference</div>
+    <div class="quarto-category">Simulation</div>
+    <div class="quarto-category">Bootstrap</div>
+    <div class="quarto-category">Hypothesis Testing</div>
+    <div class="quarto-category">Data Visualization</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 2, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction-how-can-we-measure-statistical-uncertainty" class="level2">
+<h2 class="anchored" data-anchor-id="introduction-how-can-we-measure-statistical-uncertainty">Introduction: How Can We Measure Statistical Uncertainty?</h2>
+<p>Statistical inference allows us to learn about a population using information from a limited sample. However, estimates calculated from samples are rarely identical to the true population parameters.</p>
+<p>If we repeatedly draw different samples from the same population, we will generally obtain different sample means, confidence intervals, and hypothesis-testing results.</p>
+<p>This raises three important questions:</p>
+<ol type="1">
+<li>How can we quantify uncertainty when estimating a population mean?</li>
+<li>Does a 95% confidence interval actually contain the true population mean approximately 95% of the time?</li>
+<li>How do hypothesis tests use sampling distributions to determine whether an observed result is statistically significant?</li>
+</ol>
+<p>To investigate these questions, I use simulation to make the logic of statistical inference visible.</p>
+<p>Rather than relying on an external dataset, I generate synthetic observations from a population whose parameters are known. This allows me to evaluate statistical procedures against the true population values.</p>
+<p>The analysis focuses on three methods: bootstrap resampling, confidence interval coverage simulation, and hypothesis testing.</p>
+<p>I also develop an interactive bootstrap demonstration that allows readers to change simulation parameters and observe how the resulting confidence interval changes.</p>
+</section>
+<section id="data-and-simulation-design" class="level2">
+<h2 class="anchored" data-anchor-id="data-and-simulation-design">1. Data and Simulation Design</h2>
+<section id="why-use-simulated-data" class="level3">
+<h3 class="anchored" data-anchor-id="why-use-simulated-data">1.1 Why Use Simulated Data?</h3>
+<p>In real-world applications, researchers usually do not know the true population mean. This makes it difficult to determine whether a particular confidence interval contains the true parameter.</p>
+<p>Simulation solves this problem by allowing us to construct a population with known characteristics.</p>
+<p>For this analysis, I assume that observations follow a normal distribution:</p>
+<p><span class="math display">\[
+X_i \sim N(\mu,\sigma^2)
+\]</span></p>
+<p>with:</p>
+<p><span class="math display">\[
+\mu=50,\qquad \sigma=10
+\]</span></p>
+<p>The initial sample contains:</p>
+<p><span class="math display">\[
+n=100
+\]</span></p>
+<p>observations generated using the <code>rnorm()</code> function in R.</p>
+<p>The random seed is fixed at <code>6408</code> to make the results reproducible.</p>
+<p>This setting is intentionally simple. By controlling the underlying population, I can isolate the effects of sampling variability and examine the statistical properties of confidence intervals and hypothesis tests.</p>
+</section>
+<section id="sampling-variability" class="level3">
+<h3 class="anchored" data-anchor-id="sampling-variability">1.2 Sampling Variability</h3>
+<p>The sample mean is calculated as:</p>
+<p><span class="math display">\[
+\bar X=\frac{1}{n}\sum_{i=1}^{n}X_i
+\]</span></p>
+<p>Although the true population mean is 50, the observed sample mean is approximately:</p>
+<p><span class="math display">\[
+\bar X=50.39
+\]</span></p>
+<p>The difference between the sample mean and population mean is a consequence of random sampling.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/figure1_sample_distribution.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 1: Distribution of the initial simulated sample.</figcaption>
+</figure>
+</div>
+<p>Figure 1 compares the observed sample distribution with the theoretical normal distribution.</p>
+<p>The histogram represents the 100 generated observations, while the theoretical curve represents the population distribution.</p>
+<p>The sample mean is close to, but not exactly equal to, the true population mean.</p>
+<p>This illustrates a fundamental problem in statistical inference: a single sample provides an imperfect estimate of the population.</p>
+<p>The next question is how to quantify this uncertainty.</p>
+</section>
+</section>
+<section id="bootstrap-confidence-intervals" class="level2">
+<h2 class="anchored" data-anchor-id="bootstrap-confidence-intervals">2. Bootstrap Confidence Intervals</h2>
+<section id="what-is-bootstrap-resampling" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-bootstrap-resampling">2.1 What Is Bootstrap Resampling?</h3>
+<p>Bootstrap resampling is a computational method for estimating the sampling uncertainty of a statistic.</p>
+<p>Instead of repeatedly collecting new observations from the population, the bootstrap treats the observed sample as an empirical approximation to the population.</p>
+<p>The procedure is:</p>
+<ol type="1">
+<li>Begin with the original sample of 100 observations.</li>
+<li>Randomly draw 100 observations from that sample with replacement.</li>
+<li>Calculate the mean of the resampled observations.</li>
+<li>Repeat the procedure 2,000 times.</li>
+<li>Examine the distribution of the resulting bootstrap means.</li>
+</ol>
+<p>Sampling with replacement is important because each observation can appear multiple times within a bootstrap sample.</p>
+<p>For bootstrap replication (b), the sample mean is:</p>
+<p><span class="math display">\[
+\bar X_b^*=\frac{1}{n}\sum_{i=1}^{n}X_{bi}^*
+\]</span></p>
+<p>where (X_{bi}^*) represents an observation selected from the original sample.</p>
+<p>Repeating this procedure generates an empirical distribution of the sample mean.</p>
+</section>
+<section id="the-bootstrap-distribution" class="level3">
+<h3 class="anchored" data-anchor-id="the-bootstrap-distribution">2.2 The Bootstrap Distribution</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/figure2_bootstrap_distribution.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 2: Bootstrap distribution of the sample mean.</figcaption>
+</figure>
+</div>
+<p>Figure 2 shows the distribution of 2,000 bootstrap sample means.</p>
+<p>The bootstrap distribution is concentrated around the original sample mean of approximately 50.39.</p>
+<p>This is expected because bootstrap resampling is performed from the observed sample rather than directly from the original population.</p>
+<p>The spread of the distribution provides information about the uncertainty of the sample mean.</p>
+<p>In this simulation, the bootstrap standard error is approximately 1.08.</p>
+<p>A wider bootstrap distribution would indicate greater uncertainty in the estimate, while a narrower distribution would indicate greater precision.</p>
+</section>
+<section id="constructing-a-95-confidence-interval" class="level3">
+<h3 class="anchored" data-anchor-id="constructing-a-95-confidence-interval">2.3 Constructing a 95% Confidence Interval</h3>
+<p>I construct a confidence interval using the bootstrap percentile method.</p>
+<p>For a 95% confidence interval, the lower and upper bounds correspond to the 2.5th and 97.5th percentiles of the bootstrap distribution:</p>
+<p><span class="math display">\[
+CI_{95\%}=
+\left[
+Q_{0.025}(\bar X^*),
+Q_{0.975}(\bar X^*)
+\right]
+\]</span></p>
+<p>The estimated interval is approximately:</p>
+<p><span class="math display">\[
+\boxed{CI_{95\%}=[48.2,\ 52.5]}
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/figure3_bootstrap_ci.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 3: Bootstrap confidence interval compared with the true population mean.</figcaption>
+</figure>
+</div>
+<p>Figure 3 illustrates the estimated sample mean and its bootstrap confidence interval.</p>
+<p>The true population mean of 50 falls inside the estimated interval.</p>
+<p>Therefore, this particular interval successfully captures the population parameter.</p>
+<p>However, this does not imply that there is a 95% probability that the fixed population mean lies within this particular realized interval.</p>
+<p>The population mean is fixed, and the interval is random because it depends on the sample.</p>
+<p>The correct frequentist interpretation concerns the performance of the confidence interval procedure across repeated samples.</p>
+</section>
+</section>
+<section id="does-a-95-confidence-interval-really-cover-95-of-the-time" class="level2">
+<h2 class="anchored" data-anchor-id="does-a-95-confidence-interval-really-cover-95-of-the-time">3. Does a 95% Confidence Interval Really Cover 95% of the Time?</h2>
+<section id="understanding-coverage-probability" class="level3">
+<h3 class="anchored" data-anchor-id="understanding-coverage-probability">3.1 Understanding Coverage Probability</h3>
+<p>A 95% confidence interval is designed to contain the true population parameter in approximately 95% of repeated samples, provided that the statistical method and its assumptions support the claimed coverage.</p>
+<p>To investigate this property, I conduct a Monte Carlo simulation.</p>
+<p>Unlike the previous bootstrap experiment, this analysis repeatedly generates entirely new samples from the known population.</p>
+<p>The simulation follows these steps:</p>
+<ol type="1">
+<li>Generate an independent sample of 100 observations from the population.</li>
+<li>Construct a 95% bootstrap confidence interval using 500 bootstrap resamples.</li>
+<li>Determine whether the interval contains the true population mean of 50.</li>
+<li>Repeat the entire procedure 1,000 times.</li>
+</ol>
+<p>The empirical coverage probability is calculated as:</p>
+<p><span class="math display">\[
+\widehat{\text{Coverage}}=
+\frac{\text{Number of intervals containing }\mu}
+{\text{Total number of simulated intervals}}
+\]</span></p>
+</section>
+<section id="which-intervals-contain-the-true-mean" class="level3">
+<h3 class="anchored" data-anchor-id="which-intervals-contain-the-true-mean">3.2 Which Intervals Contain the True Mean?</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/figure4_ci_coverage.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 4: Bootstrap confidence intervals across repeated samples.</figcaption>
+</figure>
+</div>
+<p>Figure 4 displays the first 100 confidence intervals generated in the repeated-sampling experiment.</p>
+<p>Each vertical interval represents an estimate from a different independent sample.</p>
+<p>The horizontal dashed line indicates the true population mean of 50.</p>
+<p>Green intervals contain the true mean, while orange intervals fail to contain it.</p>
+<p>The figure demonstrates that even when a confidence interval procedure performs well overall, individual intervals can miss the true parameter.</p>
+<p>Importantly, the researcher generally cannot identify which intervals miss the true mean in real-world applications because the true parameter is unknown.</p>
+</section>
+<section id="empirical-coverage-results" class="level3">
+<h3 class="anchored" data-anchor-id="empirical-coverage-results">3.3 Empirical Coverage Results</h3>
+<p>Across 1,000 independent simulations, the results are:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Total simulations</td>
+<td style="text-align: right;">1,000</td>
+</tr>
+<tr class="even">
+<td>Confidence intervals containing the true mean</td>
+<td style="text-align: right;">940</td>
+</tr>
+<tr class="odd">
+<td>Confidence intervals missing the true mean</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr class="even">
+<td>Empirical coverage probability</td>
+<td style="text-align: right;">94.0%</td>
+</tr>
+<tr class="odd">
+<td>Nominal confidence level</td>
+<td style="text-align: right;">95.0%</td>
+</tr>
+<tr class="even">
+<td>Average confidence interval width</td>
+<td style="text-align: right;">3.85</td>
+</tr>
+</tbody>
+</table>
+<p>The empirical coverage rate is:</p>
+<p><span class="math display">\[
+\widehat{\text{Coverage}}
+=\frac{940}{1000}
+=0.94
+\]</span></p>
+<p>The observed coverage of 94.0% is close to the nominal 95% confidence level.</p>
+<p>The difference may arise from finite simulation variability and the finite-sample performance of the percentile bootstrap method.</p>
+</section>
+<section id="how-coverage-changes-with-more-simulations" class="level3">
+<h3 class="anchored" data-anchor-id="how-coverage-changes-with-more-simulations">3.4 How Coverage Changes with More Simulations</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/figure5_cumulative_coverage.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 5: Cumulative empirical coverage probability.</figcaption>
+</figure>
+</div>
+<p>Figure 5 plots the cumulative empirical coverage rate as the number of simulations increases.</p>
+<p>At the beginning of the experiment, the estimated coverage rate fluctuates substantially because relatively few intervals have been observed.</p>
+<p>As additional simulations are completed, the cumulative rate becomes more stable.</p>
+<p>By the end of the experiment, the empirical coverage rate is approximately 94%.</p>
+<p>This pattern illustrates the law of large numbers: as the number of independent simulation replications increases, the estimated coverage rate tends to approach the actual coverage probability of the interval procedure.</p>
+<p>However, the actual finite-sample coverage of a percentile bootstrap interval need not equal exactly 95%.</p>
+<p>The distinction between nominal and actual coverage is especially important when samples are small or the underlying population is highly skewed.</p>
+</section>
+</section>
+<section id="hypothesis-testing-through-simulation" class="level2">
+<h2 class="anchored" data-anchor-id="hypothesis-testing-through-simulation">4. Hypothesis Testing Through Simulation</h2>
+<section id="the-logic-of-hypothesis-testing" class="level3">
+<h3 class="anchored" data-anchor-id="the-logic-of-hypothesis-testing">4.1 The Logic of Hypothesis Testing</h3>
+<p>Confidence intervals quantify uncertainty around parameter estimates.</p>
+<p>Hypothesis testing addresses a related but different question: is the observed sample evidence sufficiently inconsistent with a particular hypothesis about the population?</p>
+<p>I consider the following two-sided hypothesis test:</p>
+<p><span class="math display">\[
+H_0:\mu=50
+\]</span></p>
+<p><span class="math display">\[
+H_1:\mu\neq50
+\]</span></p>
+<p>The null hypothesis states that the population mean equals 50.</p>
+<p>The alternative hypothesis states that the population mean differs from 50.</p>
+<p>The test statistic is the one-sample t-statistic:</p>
+<p><span class="math display">\[
+t=\frac{\bar X-\mu_0}{s/\sqrt n}
+\]</span></p>
+<p>where:</p>
+<ul>
+<li>(X) is the observed sample mean.</li>
+<li>(_0=50) is the hypothesized population mean.</li>
+<li>(s) is the sample standard deviation.</li>
+<li>(n=100) is the sample size.</li>
+</ul>
+<p>The statistic measures how far the observed sample mean is from the hypothesized mean, relative to its estimated standard error.</p>
+</section>
+<section id="simulating-the-null-distribution" class="level3">
+<h3 class="anchored" data-anchor-id="simulating-the-null-distribution">4.2 Simulating the Null Distribution</h3>
+<p>To understand the behavior of the test statistic when the null hypothesis is true, I generate 10,000 independent samples from a normal population with mean 50.</p>
+<p>For each sample, I calculate the t-statistic.</p>
+<p>This produces a simulated null distribution.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/figure6_null_distribution.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 6: Simulated null distribution of the t-statistic.</figcaption>
+</figure>
+</div>
+<p>Figure 6 compares the simulated distribution with the theoretical t-distribution.</p>
+<p>With a sample size of 100, the theoretical distribution has:</p>
+<p><span class="math display">\[
+df=n-1=99
+\]</span></p>
+<p>degrees of freedom.</p>
+<p>The simulated statistics closely follow the theoretical distribution.</p>
+<p>Most statistics are concentrated near zero, while large positive or negative values are relatively uncommon when the null hypothesis is true.</p>
+<p>This provides the foundation for determining which observed statistics are sufficiently extreme to reject the null hypothesis.</p>
+</section>
+<section id="rejection-regions-and-significance-levels" class="level3">
+<h3 class="anchored" data-anchor-id="rejection-regions-and-significance-levels">4.3 Rejection Regions and Significance Levels</h3>
+<p>I use a significance level of:</p>
+<p><span class="math display">\[
+\alpha=0.05
+\]</span></p>
+<p>For a two-sided t-test with 99 degrees of freedom, the critical values are approximately:</p>
+<p><span class="math display">\[
+t_{\text{critical}}=\pm1.984
+\]</span></p>
+<p>Therefore, the rejection rule is:</p>
+<p><span class="math display">\[
+\boxed{|t|&gt;1.984}
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/figure7_rejection_regions.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 7: Rejection regions under the null hypothesis.</figcaption>
+</figure>
+</div>
+<p>Figure 7 highlights the rejection regions in both tails of the theoretical t-distribution.</p>
+<p>Each tail contains approximately 2.5% of the probability mass under the null hypothesis.</p>
+<p>Together, the two rejection regions account for 5% of the distribution.</p>
+<p>If the observed statistic falls inside either rejection region, the null hypothesis is rejected at the 5% significance level.</p>
+<p>This rule is designed to limit the probability of a Type I error to 5% under the assumed model.</p>
+<p>A Type I error occurs when the null hypothesis is rejected even though it is true.</p>
+</section>
+<section id="empirical-type-i-error" class="level3">
+<h3 class="anchored" data-anchor-id="empirical-type-i-error">4.4 Empirical Type I Error</h3>
+<p>The 10,000 null simulations produce an empirical Type I error rate of:</p>
+<p><span class="math display">\[
+\widehat{P}(\text{Reject }H_0\mid H_0\text{ true})
+=0.0512
+\]</span></p>
+<p>or:</p>
+<p><span class="math display">\[
+\boxed{5.12\%}
+\]</span></p>
+<p>This is close to the theoretical significance level of 5%.</p>
+<p>The result demonstrates that the hypothesis-testing procedure approximately controls its intended false-rejection probability under the assumed normal population model.</p>
+<p>The difference between 5.12% and 5% reflects simulation variability.</p>
+</section>
+</section>
+<section id="understanding-p-values" class="level2">
+<h2 class="anchored" data-anchor-id="understanding-p-values">5. Understanding p-Values</h2>
+<section id="what-does-a-p-value-measure" class="level3">
+<h3 class="anchored" data-anchor-id="what-does-a-p-value-measure">5.1 What Does a p-Value Measure?</h3>
+<p>A p-value measures how extreme the observed test statistic is relative to the distribution expected under the null hypothesis.</p>
+<p>For a two-sided test:</p>
+<p><span class="math display">\[
+p=P(|T|\geq|t_{\text{obs}}|\mid H_0)
+\]</span></p>
+<p>A small p-value indicates that the observed statistic would be unusual if the null hypothesis were true.</p>
+<p>It does not represent the probability that the null hypothesis itself is true.</p>
+<p>I calculate simulation-based p-values by comparing observed test statistics with the 10,000 simulated null statistics.</p>
+<p>To avoid reporting an estimated p-value of exactly zero, I use an add-one correction:</p>
+<p><span class="math display">\[
+\hat p=
+\frac{
+1+\sum_{b=1}^{B}
+I(|T_b|\geq|t_{\text{obs}}|)
+}{
+B+1
+}
+\]</span></p>
+</section>
+<section id="comparing-two-scenarios" class="level3">
+<h3 class="anchored" data-anchor-id="comparing-two-scenarios">5.2 Comparing Two Scenarios</h3>
+<p>I examine two simulated scenarios.</p>
+<p>In the first scenario, the data-generating population mean equals the null value of 50.</p>
+<p>In the second scenario, the data-generating population mean is 53.</p>
+<p>Both scenarios are tested against the same null hypothesis:</p>
+<p><span class="math display">\[
+H_0:\mu=50
+\]</span></p>
+<p>The observed results are:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Statistic</th>
+<th style="text-align: right;">Null scenario</th>
+<th style="text-align: right;">Alternative scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data-generating mean</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">53</td>
+</tr>
+<tr class="even">
+<td>Observed sample mean</td>
+<td style="text-align: right;">51.4</td>
+<td style="text-align: right;">54.2</td>
+</tr>
+<tr class="odd">
+<td>Observed t-statistic</td>
+<td style="text-align: right;">1.27</td>
+<td style="text-align: right;">4.61</td>
+</tr>
+<tr class="even">
+<td>Simulated p-value</td>
+<td style="text-align: right;">0.209</td>
+<td style="text-align: right;">0.0001</td>
+</tr>
+<tr class="odd">
+<td>Decision at 5%</td>
+<td style="text-align: right;">Fail to reject</td>
+<td style="text-align: right;">Reject</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/figure8_pvalues.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 8: Comparison of p-values under the null and alternative scenarios.</figcaption>
+</figure>
+</div>
+<p>In the null scenario, the observed t-statistic is approximately 1.27.</p>
+<p>Its simulated p-value is approximately 0.209, which exceeds the 5% significance level.</p>
+<p>Therefore, I fail to reject the null hypothesis.</p>
+<p>In the alternative scenario, the observed t-statistic is approximately 4.61.</p>
+<p>Its simulated p-value is approximately 0.0001, which is far below 0.05.</p>
+<p>Therefore, I reject the null hypothesis.</p>
+<p>The figure illustrates how more extreme test statistics correspond to smaller tail probabilities under the null distribution.</p>
+<p>Because the second statistic is unusually large relative to the null distribution, it provides stronger evidence against the null hypothesis.</p>
+<p>One important qualification is that a single alternative-scenario rejection does not measure the statistical power of the test. Estimating power would require repeatedly generating samples under the alternative hypothesis and calculating the proportion of rejections.</p>
+</section>
+</section>
+<section id="interactive-bootstrap-simulation" class="level2">
+<h2 class="anchored" data-anchor-id="interactive-bootstrap-simulation">6. Interactive Bootstrap Simulation</h2>
+<p>The previous figures illustrate statistical inference using fixed simulation settings.</p>
+<p>However, statistical uncertainty also depends on choices such as sample size, confidence level, and the number of bootstrap repetitions.</p>
+<p>To explore these relationships, I created an interactive bootstrap simulator.</p>
+<p>Readers can modify:</p>
+<ul>
+<li><strong>Sample size:</strong> 20, 50, 100, 200, or 300.</li>
+<li><strong>Bootstrap repetitions:</strong> 100, 500, 1,000, or 2,000.</li>
+<li><strong>Confidence level:</strong> 90%, 95%, or 99%.</li>
+<li><strong>True population mean:</strong> 40, 45, 50, 55, or 60.</li>
+</ul>
+<p>The simulator generates a sample, performs bootstrap resampling, constructs a percentile confidence interval, and visualizes the resulting bootstrap distribution.</p>
+<iframe src="interactive_demo.html" width="100%" height="900" style="border:1px solid #dddddd; border-radius:8px;" title="Interactive Bootstrap Confidence Interval Simulator">
+</iframe>
+<p><a href="interactive_demo.html">Open the interactive simulator in a separate page</a></p>
+<section id="what-should-readers-look-for" class="level3">
+<h3 class="anchored" data-anchor-id="what-should-readers-look-for">What Should Readers Look For?</h3>
+<p><strong>First, change the sample size.</strong></p>
+<p>Larger samples generally produce more precise estimates because the standard error of the sample mean decreases as sample size increases.</p>
+<p><span class="math display">\[
+SE(\bar X)=\frac{\sigma}{\sqrt n}
+\]</span></p>
+<p><strong>Second, change the confidence level.</strong></p>
+<p>A 99% confidence interval will generally be wider than a 90% confidence interval constructed from the same sample and bootstrap distribution.</p>
+<p>Higher confidence requires a wider range of plausible parameter values.</p>
+<p><strong>Third, change the number of bootstrap repetitions.</strong></p>
+<p>Increasing the number of bootstrap repetitions generally improves the numerical stability of the estimated bootstrap distribution and its percentile endpoints.</p>
+<p>However, increasing the number of bootstrap repetitions does not create additional information about the underlying population.</p>
+<p><strong>Finally, change the true population mean.</strong></p>
+<p>This shifts the location of the simulated population and resulting estimates.</p>
+<p>For a fixed standard deviation and sample size, changing only the population mean does not systematically change the sampling uncertainty of the sample mean.</p>
+<p>The interactive simulator uses a fixed random seed to make comparisons reproducible. Its random number generator differs from R’s, so the numerical results need not exactly match the static figures.</p>
+</section>
+</section>
+<section id="discussion-what-do-these-simulations-teach-us" class="level2">
+<h2 class="anchored" data-anchor-id="discussion-what-do-these-simulations-teach-us">7. Discussion: What Do These Simulations Teach Us?</h2>
+<p>The three experiments illustrate different but closely related aspects of statistical inference.</p>
+<section id="estimation-is-inherently-uncertain" class="level3">
+<h3 class="anchored" data-anchor-id="estimation-is-inherently-uncertain">7.1 Estimation Is Inherently Uncertain</h3>
+<p>The initial sample mean is close to the true population mean, but it is not identical.</p>
+<p>Bootstrap resampling makes this uncertainty visible by generating many plausible sample means from the observed empirical distribution.</p>
+<p>The resulting confidence interval provides a range of parameter values consistent with the estimate and the bootstrap procedure.</p>
+</section>
+<section id="confidence-is-a-property-of-a-procedure" class="level3">
+<h3 class="anchored" data-anchor-id="confidence-is-a-property-of-a-procedure">7.2 Confidence Is a Property of a Procedure</h3>
+<p>The coverage experiment demonstrates that confidence intervals must be interpreted through repeated sampling.</p>
+<p>Although the nominal confidence level is 95%, the observed empirical coverage rate is 94.0%.</p>
+<p>The result is consistent with the general idea that confidence interval procedures can achieve approximately their intended long-run coverage.</p>
+<p>However, nominal confidence does not guarantee exact finite-sample coverage.</p>
+</section>
+<section id="statistical-significance-depends-on-the-null-distribution" class="level3">
+<h3 class="anchored" data-anchor-id="statistical-significance-depends-on-the-null-distribution">7.3 Statistical Significance Depends on the Null Distribution</h3>
+<p>The hypothesis-testing simulation shows that statistical significance is determined by comparing an observed statistic with the distribution expected under the null hypothesis.</p>
+<p>The empirical Type I error rate of 5.12% is close to the nominal 5% significance level.</p>
+<p>This illustrates how rejection thresholds can control false positives under a specified statistical model.</p>
+</section>
+<section id="statistical-significance-is-not-the-same-as-practical-importance" class="level3">
+<h3 class="anchored" data-anchor-id="statistical-significance-is-not-the-same-as-practical-importance">7.4 Statistical Significance Is Not the Same as Practical Importance</h3>
+<p>A statistically significant result does not necessarily imply that an effect is economically or practically important.</p>
+<p>Statistical significance depends on the magnitude of the observed effect, its variability, and the sample size.</p>
+<p>With sufficiently large samples, even small departures from the null hypothesis may become statistically significant.</p>
+<p>Therefore, statistical inference should consider both uncertainty and substantive effect size rather than relying only on p-values.</p>
+</section>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">8. Limitations</h2>
+<p>Although simulation makes statistical inference easier to understand, this analysis has several limitations.</p>
+<p>First, the data are generated from a normal distribution with independent observations. Real-world data may be skewed, heavy-tailed, dependent, or affected by measurement errors.</p>
+<p>Second, the main experiments use a fixed sample size of 100. The performance of bootstrap intervals and hypothesis tests may differ substantially with smaller samples.</p>
+<p>Third, percentile bootstrap confidence intervals are not guaranteed to achieve their nominal coverage probability in every setting. Their performance can be affected by skewness, bias, and sample size.</p>
+<p>Fourth, Monte Carlo estimates are themselves subject to random variation. The empirical coverage rate of 94.0% and Type I error rate of 5.12% are estimates from finite numbers of simulations.</p>
+<p>Fifth, the hypothesis-testing demonstration focuses on a one-sample, two-sided t-test. Other testing procedures may have different null distributions and assumptions.</p>
+<p>Finally, the interactive demonstration illustrates bootstrap uncertainty for a single generated sample rather than calculating long-run coverage across independent samples.</p>
+<p>These limitations emphasize that simulation is a tool for studying the behavior of statistical procedures, not a substitute for checking assumptions in real-world applications.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">9. Conclusion</h2>
+<p>This project uses simulation to demonstrate how statistical inference works and why uncertainty is central to statistical analysis.</p>
+<p>Three main findings emerge.</p>
+<p>First, bootstrap resampling provides a computational approach to estimating the uncertainty of a sample statistic. The resulting 95% confidence interval, approximately [48.2, 52.5], contains the true population mean of 50.</p>
+<p>Second, repeated independent sampling demonstrates the long-run interpretation of confidence intervals. Across 1,000 simulated samples, 94.0% of the bootstrap intervals contained the true population mean, close to the nominal 95% confidence level.</p>
+<p>Third, simulated hypothesis testing demonstrates how null distributions determine rejection regions and p-values. The empirical Type I error rate of 5.12% closely approximates the nominal 5% significance level.</p>
+<p>Together, these findings illustrate a central lesson of statistical inference: statistical methods do not eliminate uncertainty. Instead, they provide structured ways to quantify uncertainty, evaluate evidence, and understand the reliability of conclusions drawn from samples.</p>
+<p>By combining repeated simulation, graphical explanation, and interactive experimentation, this analysis makes the logic of confidence intervals and hypothesis testing more transparent and intuitive.</p>
+</section>
+<section id="reproducibility" class="level2">
+<h2 class="anchored" data-anchor-id="reproducibility">Reproducibility</h2>
+<p>All simulation code, generated datasets, summary tables, and figures are maintained in the separate Blog Post 8 coding repository.</p>
+<p>The project includes four R analysis scripts, a JavaScript interactive simulator, and a README documenting the simulation design, methodology, file structure, and reproduction instructions.</p>
+<p>The R scripts use fixed random seeds and can be executed sequentially to reproduce the statistical analysis.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p><img src="../../../images/UniversityofPennsylvania_FullLogo_RGB.png" class="img-fluid" width="100"></p>
+</div>   
+    <div class="nav-footer-center">
+<p>© 2026 Student Name</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

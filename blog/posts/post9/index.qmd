@@ -1,0 +1,95 @@
+
+---
+title: "Can Gradient Boosting Predict Stock Returns?"
+author: "Elena Li"
+date: "2026-11-16"
+categories: [finance, machine learning]
+format:
+  html:
+    toc: true
+    theme: cosmo
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Introduction
+
+Can machine learning predict stock returns? Algorithms like XGBoost can identify complex patterns in financial data, but predicting future prices is much harder than fitting historical trends. Stock returns are noisy, market conditions change, and useful information is often quickly reflected in prices.
+
+For this post, I revisit the stock prediction experiment from class and try to improve the original XGBoost model. My question is simple: **Can additional financial indicators and better model tuning improve predictions, and would those improvements lead to better investment returns?**
+
+## Data and Method
+
+I use adjusted stock prices from Yahoo Finance for 95 large U.S. stocks, covering 2022 through October 2026. The goal is to predict returns from the next trading day's close to the twentieth trading day's close.
+
+I split the data chronologically into three periods:
+
+- **Training (2022–2023):** Fit the models.
+- **Validation (2024):** Select the best model.
+- **Testing (2025–2026):** Evaluate performance on unseen data.
+
+The original model uses six indicators, including historical price movements, volatility, and excess returns relative to SPY. It uses 300 trees, a maximum depth of 5, and a learning rate of 0.05.
+
+To improve the model, I add six predictors capturing recent momentum, short- and long-term volatility, and overall market momentum. I also test four XGBoost configurations with different tree depths, learning rates, and numbers of trees.
+
+The best candidate is actually the simplest one: **200 trees, depth 2, and a learning rate of 0.03**, with a validation RMSE of 0.0780 (Figure 1). This suggests that a more complex model does not necessarily predict stock returns better.
+
+![Figure 1: Validation RMSE across four XGBoost configurations.](figure1_tuning.png){width="100%"}
+
+## Did the Improved Model Predict Better?
+
+To evaluate the models fairly, I compare them with a simple benchmark that predicts the same historical average return for every stock.
+
+| Model | RMSE | R² | Rank IC |
+|---|---:|---:|---:|
+| Historical Mean | **0.0948** | ≈ 0 | N/A |
+| Improved XGBoost | 0.0960 | -0.0245 | **0.0921** |
+| Original XGBoost | 0.1020 | -0.1470 | 0.0183 |
+
+The improved model reduces test RMSE by about **5.9%** compared with the original model (Figure 2). However, the historical-mean benchmark still performs slightly better.
+
+![Figure 2: Out-of-sample prediction errors. Lower RMSE is better.](figure2_test_rmse.png){width="100%"}
+
+One interesting result is that the improved model has a higher Rank IC, which measures how well predicted returns rank stocks relative to their actual future returns. Rank IC increases from 0.0183 to 0.0921. Although this relationship is still weak, it suggests that the improved model may be more useful for ranking stocks than predicting their exact returns.
+
+Looking at feature importance, one-month SPY momentum is the most influential variable, accounting for about **35.5%** of the model's total Gain (Figure 3). Market-wide movements appear to play an important role in the model's fitted predictions, although feature importance does not establish causality.
+
+![Figure 3: Feature importance in the improved XGBoost model.](figure3_feature_importance.png){width="100%"}
+
+## Would These Predictions Make Money?
+
+Better predictions do not necessarily mean better investment returns. To explore this, I simulate a strategy that selects the **10 stocks with the highest predicted returns**, assigns equal weights, and rebalances approximately every 20 trading sessions.
+
+I compare both XGBoost strategies with SPY over matching return horizons, assuming a transaction cost of 0.2% per strategy period.
+
+| Strategy | Simulated Total Return | Sharpe Ratio |
+|---|---:|---:|
+| Improved XGBoost | **79.4%** | **1.88** |
+| Original XGBoost | 34.8% | 1.42 |
+| SPY | 31.4% | — |
+
+The improved model performs substantially better in this simulation (Figure 4). An initial $1 grows to approximately $1.79, compared with $1.35 for the original model and $1.31 for SPY.
+
+![Figure 4: Hypothetical compounded portfolio returns compared with SPY.](figure4_cumulative_returns.png){width="100%"}
+
+This is an interesting result, especially because the improved model did not beat the historical-mean benchmark in overall prediction accuracy. It suggests that **ranking stocks correctly may matter more for portfolio selection than predicting exact returns**.
+
+However, the backtest includes only 22 selected periods, assumes simplified transaction costs, and does not represent a continuously invested, fully executable strategy. The improved portfolio also has higher market exposure, which may explain part of its stronger returns.
+
+## The Takeaway
+
+The results are mixed. Adding financial indicators and simplifying the XGBoost model improves predictions relative to the original specification, but neither model beats a simple historical-mean benchmark in overall prediction accuracy.
+
+The improved model also produces stronger stock rankings and higher simulated portfolio returns. Still, these results do not necessarily imply a reliable trading strategy.
+
+Predicting stock returns remains difficult because markets react quickly to new information, financial relationships change over time, and machine learning models can easily overfit historical noise.
+
+This experiment is also limited by its relatively short sample, fixed stock universe, simplified baseline reproduction, and backtesting assumptions.
+
+**The main takeaway is that a more sophisticated model can improve stock selection in a historical simulation without consistently predicting stock returns better than a simple benchmark.**
+
+---
+
+*Data: Yahoo Finance. Analysis: R, tidyquant, tidymodels, and XGBoost. Full code and reproducibility instructions are provided in the project README.*

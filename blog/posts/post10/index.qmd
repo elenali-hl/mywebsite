@@ -1,0 +1,145 @@
+---
+title: "Predicting House Prices with Machine Learning"
+author: "Elena Li"
+date: "2026-12-07"
+categories: [Machine Learning, Housing, Python]
+image: "results/figures/model_performance.png"
+---
+
+## 1. Introduction
+
+Accurate house price prediction is important for buyers, sellers, real estate investors, and mortgage lenders. While traditional linear regression provides a useful benchmark, housing prices may depend on complex nonlinear relationships between property characteristics.
+
+This post investigates two questions:
+
+- Can machine learning improve house price prediction beyond traditional linear regression?
+- Which housing characteristics are most important for predictive accuracy?
+
+I compare Linear Regression, Random Forest, and Gradient Boosting using the Ames Housing dataset.
+
+## 2. Data
+
+The data are obtained from the [Ames Housing dataset on OpenML](https://www.openml.org/d/42165).
+
+The sample contains 1,460 housing transactions with 17 selected predictors, including property quality, living area, basement area, neighborhood, construction year, and garage capacity.
+
+The target variable is the house sale price in US dollars.
+
+The dataset is randomly divided into:
+
+- Training set: 1,168 observations (80%)
+- Test set: 292 observations (20%)
+
+A random seed of 42 is used to ensure reproducibility.
+
+![Distribution of House Sale Prices](results/figures/price_distribution.png)
+
+The distribution of sale prices is right-skewed, with a median training sale price of $165,000 and a mean of approximately $181,442.
+
+## 3. Methodology
+
+Three predictive models are considered:
+
+| Model | Description |
+|---|---|
+| Linear Regression | Traditional linear benchmark |
+| Random Forest | Ensemble of decision trees trained on randomized samples |
+| Gradient Boosting | Sequential decision trees that correct previous prediction errors |
+
+Numerical missing values are handled using median imputation, while categorical variables are imputed using the most frequent category and transformed using one-hot encoding.
+
+Random Forest and Gradient Boosting are tuned using grid search with five-fold cross-validation.
+
+All preprocessing parameters and hyperparameters are estimated using training data only. The held-out test set is used for out-of-sample evaluation and post-hoc model interpretation, but not for model training or hyperparameter tuning.
+
+The optimal hyperparameters are:
+
+| Hyperparameter | Random Forest | Gradient Boosting |
+|---|---:|---:|
+| Number of trees | 300 | 300 |
+| Maximum depth | Unlimited | 3 |
+| Minimum samples per leaf | 1 | Default |
+| Learning rate | — | 0.05 |
+
+The final model is selected based on the lowest cross-validation RMSE. Model performance is evaluated using root mean squared error (RMSE), mean absolute error (MAE), R², and mean absolute percentage error (MAPE). RMSE penalizes large prediction errors more heavily, while MAE and MAPE provide intuitive measures of prediction accuracy in dollar and percentage terms, respectively.
+
+## 4. Model Performance
+
+### Cross-Validation Results
+
+| Model | CV RMSE |
+|---|---:|
+| Linear Regression | $33,094 |
+| Random Forest | $31,226 |
+| Gradient Boosting | $28,263 |
+
+Both machine learning models outperform the linear benchmark. Gradient Boosting achieves the lowest cross-validation RMSE, approximately 14.6% below Linear Regression.
+
+### Out-of-Sample Results
+
+| Model | RMSE | MAE | R² | MAPE |
+|---|---:|---:|---:|---:|
+| Linear Regression | $32,277 | $19,551 | 0.864 | 11.55% |
+| Random Forest | $28,115 | $17,731 | 0.897 | 10.96% |
+| Gradient Boosting | $26,345 | $16,827 | 0.910 | 10.21% |
+
+![Out-of-Sample Model Performance](results/figures/model_performance.png)
+
+Gradient Boosting achieves the best performance across all four evaluation metrics, reducing test RMSE by **18.38%** relative to Linear Regression.
+
+Its R² of 0.910 indicates that the model explains approximately 91% of the variation in test-set house prices. Its average absolute prediction error is approximately $16,827, with a mean absolute percentage error of 10.21%.
+
+The consistent model ranking across cross-validation and test results supports the selection of Gradient Boosting.
+
+![Actual vs. Predicted House Prices](results/figures/actual_vs_predicted.png)
+
+The predicted prices generally follow actual prices, although substantial prediction errors remain for some properties.
+
+## 5. Model Interpretation
+
+### Permutation Feature Importance
+
+To understand the selected model, permutation feature importance is calculated using 30 repetitions on the held-out test set.
+
+This method randomly shuffles each predictor and measures the resulting increase in RMSE. A larger increase indicates greater predictive importance.
+
+![Permutation Feature Importance](results/figures/feature_importance.png)
+
+| Feature | Increase in RMSE |
+|---|---:|
+| Overall Quality | $28,018 |
+| Living Area | $18,368 |
+| Basement Area | $10,302 |
+| Neighborhood | $3,266 |
+| Garage Capacity | $3,230 |
+
+Overall quality is the most important predictor, followed by above-ground living area and basement area.
+
+These results suggest that property quality and usable space provide particularly valuable information for house price prediction. Neighborhood and garage capacity also contribute to predictive accuracy.
+
+### Partial Dependence
+
+Partial dependence plots illustrate how average predicted house prices change with individual housing characteristics.
+
+![Partial Dependence Plots](results/figures/partial_dependence.png)
+
+The model generally predicts higher prices for properties with better overall quality, larger living areas, and larger basements.
+
+The relationships are nonlinear, particularly for overall quality. This illustrates how tree-based models can capture patterns that a standard linear regression may miss.
+
+However, these relationships represent model-based predictions rather than causal effects.
+
+## 6. Conclusion
+
+This analysis demonstrates that machine learning can improve house price prediction beyond traditional linear regression.
+
+Three main findings emerge:
+
+- Both Random Forest and Gradient Boosting outperform the linear benchmark.
+- Gradient Boosting achieves the best predictive performance, reducing test RMSE by 18.38%.
+- Overall quality, living area, and basement area are the most important predictors.
+
+Based on cross-validation and out-of-sample results, Gradient Boosting is the recommended model for this prediction task.
+
+However, the analysis is limited to one housing market and a single random train-test split. Future research could examine whether these results generalize across locations and time periods.
+
